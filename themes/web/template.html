@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login page ideas</title>
+<meta name="claude:search" content="Ten playable login screen designs: anime-style night scenes (moon gate, cherry tree, night train, shooting stars, neon rain), a koi pond, an ink circle, a city, a black hole and liquid metal. Pick one, move the mouse and type any letters to see the whole scene react instead of a password box. Also known as a lock screen, greeter or sign-in theme gallery.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700&family=DotGothic16&family=Michroma&family=Rubik:wght@400;500&family=Shippori+Mincho:wght@500&family=Unbounded:wght@700&family=Young+Serif&family=Zen+Maru+Gothic:wght@500&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg,#cdeadb);color:var(--ink,#0e3b33);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip;transition:background .5s,color .5s}
+#stage{position:relative;flex:none;width:100%;height:clamp(230px,min(100vh - 236px,76vw),1200px);overflow:hidden;cursor:text;outline:0;container-type:size;user-select:none;touch-action:manipulation}
+#stage:focus-within::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--fg);opacity:.35;pointer-events:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#k{position:absolute;left:50%;top:50%;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px}
+.t{position:absolute;color:var(--fg);font-family:var(--f);font-weight:var(--w);white-space:nowrap;line-height:1.02;pointer-events:none}
+.t small{display:block;font:400 calc(var(--u)*17) Rubik,sans-serif;color:var(--soft);margin-top:calc(var(--u)*8)}
+#hello{font-size:calc(var(--u)*30)}
+#none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}
+main{flex:1;padding:16px clamp(16px,3vw,40px) 20px;display:grid;gap:16px;align-content:start}
+.say{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;line-height:1.25;font-weight:500;margin:0}
+p{margin:2px 0 0;max-width:62ch;font-size:15px}
+.do{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px Rubik,system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none}
+.do button{min-height:44px;padding:0 16px;border-radius:8px;box-shadow:inset 0 0 0 1.5px currentColor}
+.do button:first-child{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#pick button{padding:0;text-align:start;line-height:1.3;border-radius:8px;min-height:44px}
+#pick canvas{display:block;width:100%;aspect-ratio:16/8;border-radius:8px;margin-bottom:6px;box-shadow:0 0 0 1px rgba(127,127,127,.35)}
+#pick [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}
+@media(max-width:560px){#pick{grid-template-columns:repeat(2,minmax(0,1fr))}#stage{height:max(250px,62vw)}}
+</style></head><body>
+<div id="stage"><canvas id="gl"></canvas>
+<div class="t" id="clock"><span></span><small></small></div><div class="t" id="hello"><span></span><small></small></div>
+<input id="k" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type any letters to test this login design"></div>
+<main><div class="say"><div><h1 id="name"></h1><p><span id="about"></span> Type any made-up word and press Enter. The word “wrong” fails.</p></div>
+<div class="do"><button id="demo">Play it for me</button><button id="bad">Wrong password</button></div></div>
+<div id="pick"></div></main>
+<script>
+{
+const THEMES=/*THEMES*/, COMMON=/*COMMON*/, FRAG=/*FRAG*/;
+const $=i=>document.getElementById(i), stage=$('stage'), cv=$('gl'), inp=$('k');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+let T=THEMES[0], prog={}, t=40, wake=0, wakeTo=0, n=0, count=0, busy=0, busyTo=0, fail=0, failAt=-9, launch=0, going=0, mx=.58,my=.64,tx=.58,ty=.64, slot=0, msg='', timers=[], res=.8, slow=0, seen=0, last=0, typed=0;
+const P=new Float32Array(32);
+const HEAD='#version 300 es\nprecision highp float;precision highp int;\nuniform float time,aspect,wake,count,busy,fail,launch;uniform vec2 mouse;uniform vec4 p0,p1,p2,p3,p4,p5,p6,p7;in vec2 v;out vec4 o;\n';
+function make(id){
+  if(prog[id])return prog[id];
+  const p=gl.createProgram(), add=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(id,gl.getShaderInfoLog(x));gl.attachShader(p,x)};
+  add(gl.VERTEX_SHADER,'#version 300 es\nout vec2 v;void main(){vec2 q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);v=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0.,1.);}');
+  add(gl.FRAGMENT_SHADER,HEAD+COMMON+FRAG[id]+'\nvoid main(){vec3 c=scene(v);c+=(hash(v*917.+fract(time))-.5)/200.;o=vec4(c,1.);}');
+  gl.linkProgram(p);const u={};for(const k of ['time','aspect','wake','count','busy','fail','launch','mouse',...[0,1,2,3,4,5,6,7].map(i=>'p'+i)])u[k]=gl.getUniformLocation(p,k);
+  return prog[id]={p,u};
+}
+function draw(id,w,h,s){
+  const {p,u}=make(id);gl.viewport(0,0,w,h);gl.useProgram(p);
+  for(const k of ['time','wake','count','busy','fail','launch'])gl.uniform1f(u[k],s[k]);
+  gl.uniform1f(u.aspect,w/h);gl.uniform2f(u.mouse,s.mx,s.my);
+  for(let i=0;i<8;i++)gl.uniform4fv(u['p'+i],(s.P||P).subarray(i*4,i*4+4));
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+const pulse=(x,y,w)=>{P.set([x,y,t,w],slot*4);slot=(slot+1)%8};
+function spot(i){                                          // where this letter's wave starts
+  const a=stage.clientWidth/stage.clientHeight;
+  if(T.spots==='ring'){const g=i%12/12*2*Math.PI-Math.PI/2;return[.5+.366*Math.cos(g)/a,.545+.305*Math.sin(g)]}
+  if(T.spots==='scatter')return[.12+.76*((i*.618+.13)%1),.14+.7*((i*.381+.3)%1)];
+  if(T.spots==='sky')return[.12+.76*((i*.618+.13)%1),.08+.4*((i*.381+.3)%1)];
+  if(T.spots==='line'){for(let s=0;s<11;s++)if((s*4+5)%11===i%11)return[(s+2.5)/15,.7]}
+  return[.5,.5];
+}
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function stop(){timers.forEach(clearTimeout);timers=[]}
+function reset(){n=0;typed=0;inp.value='';msg='';busyTo=0;going=0;launch=0;wakeTo=0}
+function letter(){if(going||busyTo)return;msg='';wakeTo=1;pulse(...spot(n),1);n++}
+function enter(ok){
+  if(going||busyTo||!n)return;busyTo=1;
+  later(()=>{busyTo=0;if(ok){going=1;later(reset,T.tail*1000+1500)}
+    else{failAt=t;msg='Wrong password';n=0;for(let i=0;i<3;i++)later(()=>pulse(...spot(i*4),.8),i*110)}inp.value='';typed=0},900);
+}
+function play(ok){stop();reset();wakeTo=1;later(()=>{for(let i=0;i<11;i++)later(letter,i*190);later(()=>enter(ok),2600)},500)}
+function choose(id,quiet){
+  T=THEMES.find(x=>x.id===id)||THEMES[0];stop();reset();P.fill(0);fail=0;failAt=-9;res=.8;slow=seen=0;
+  const b=document.body.style;b.setProperty('--bg',T.page);b.setProperty('--ink',T.pageInk);
+  stage.style.setProperty('--fg',T.ink);stage.style.setProperty('--soft',T.soft);stage.style.setProperty('--f',`"${T.font}",Rubik,sans-serif`);stage.style.setProperty('--w',T.weight);
+  $('name').textContent=T.name;$('about').textContent=T.about;
+  for(const x of $('pick').children)x.setAttribute('aria-pressed',x.dataset.id===T.id);
+  if(!quiet)history.replaceState(null,'','#'+T.id);
+}
+const mix=(a,b,k)=>a+(b-a)*k;
+function put(el,x,y,op){el.style.opacity=op;el.style.left=x*100+'%';el.style.top=y*100+'%';const c=T.align==='center';el.style.textAlign=c?'center':'left';el.style.transform=`translate(${c?'-50%':'0'},-50%)`}
+function words(){
+  const u=stage.clientHeight/720;stage.style.setProperty('--u',u+'px');
+  const d=new Date,h=d.getHours(),c=$('clock'),g=$('hello'),out=going?Math.max(0,1-launch*5):1;
+  c.children[0].textContent=(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0');
+  c.children[1].textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const e=wake*wake*(3-2*wake);c.style.fontSize=mix(T.idle[2],T.awake[2],e)*u+'px';put(c,mix(T.idle[0],T.awake[0],e),mix(T.idle[1],T.awake[1],e),out);
+  g.children[0].textContent=(h<5?'Still up, ':h<12?'Good morning, ':h<17?'Good afternoon, ':'Good evening, ')+(new URLSearchParams(location.search).get('name')||'You');
+  g.children[1].textContent=busyTo?'Checking':msg||(n?'Enter to unlock':'Type your password');g.children[1].style.color=msg&&!busyTo?T.bad:'';
+  put(g,T.greet[0],T.greet[1]+(1-e)*.03,e*out);
+}
+function frame(now){
+  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);
+  if(!document.hidden&&last&&now-last<200){slow+=now-last;if(++seen===30){const a=slow/30;if(a>21&&res>.36)res*=.84;slow=seen=0}}
+  last=now;t+=dt*(calm?.2:1);const k=s=>1-Math.exp(-dt*s);
+  wake+=(wakeTo-wake)*k(5);const goal=going?11:n;count+=Math.sign(goal-count)*Math.min(Math.abs(goal-count),dt*(goal<count?16:Math.max(5,(goal-count)*6)));
+  busy+=(busyTo-busy)*k(9);const fa=t-failAt;fail=fa<0?0:fa<.16?fa/.16:fa<.9?1:Math.max(0,1-(fa-.9)/1.1);
+  if(going)launch=Math.min(1,launch+dt/T.tail);mx+=(tx-mx)*k(6);my+=(ty-my)*k(6);
+  const w=Math.max(2,Math.round(Math.min(1920,stage.clientWidth*devicePixelRatio)*res)),h=Math.max(2,Math.round(w*stage.clientHeight/stage.clientWidth));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  draw(T.id,w,h,{time:t,wake,count,busy,fail,launch,mx,my});words();
+}
+$('pick').innerHTML=THEMES.map(x=>`<button data-id="${x.id}"><canvas width="320" height="160"></canvas>${x.name}</button>`).join('');
+if(!gl){stage.insertAdjacentHTML('beforeend','<div id="none">This browser cannot draw live graphics. Try Chromium or Firefox on your laptop.</div>');choose('koi',1)}
+else{
+  choose(location.hash.slice(1),1);
+  const z=new Float32Array(32),tc=[...$('pick').children];   // small pictures, one at a time so the page opens fast
+  const thumb=()=>{const b=tc.shift();if(!b)return;cv.width=320;cv.height=160;draw(b.dataset.id,320,160,{time:47,wake:1,count:9,busy:0,fail:0,launch:0,mx:.62,my:.4,P:z});b.firstChild.getContext('2d').drawImage(cv,0,0);setTimeout(thumb,60)};
+  setTimeout(thumb,250);
+  requestAnimationFrame(frame);
+  // still state for screenshots of one moment, used while building
+  window.__pose=o=>{({t=t,wake=wake,n=n,count=n,launch=launch}=o);wakeTo=wake;if(o.fail)failAt=t;if(o.mx!=null){mx=tx=o.mx;my=ty=o.my}if(o.wave)[0,1,2].forEach(i=>P.set([...spot(Math.max(0,n-1-i)),t-.25-i*.3,1],i*4))};
+}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.id)};
+addEventListener('hashchange',()=>choose(location.hash.slice(1),1));
+let lx=0,ly=0,lt=0;
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;
+  if(T.id==='koi'&&Math.hypot(tx-lx,ty-ly)>.05&&t-lt>.2){pulse(tx,ty,.4);lx=tx;ly=ty;lt=t}});
+stage.addEventListener('click',()=>{inp.focus({preventScroll:true});wakeTo=1;pulse(tx,ty,.8)});
+inp.addEventListener('input',()=>{const l=inp.value.length;if(l>typed)for(let i=typed;i<l;i++)letter();else if(!going&&!busyTo){n=l;msg=''}typed=l});
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.tagName!=='BUTTON'&&e.target!==inp&&e.key.length===1)inp.focus({preventScroll:true});
+  if(e.key==='Enter'&&e.target===inp)enter(inp.value.toLowerCase()!=='wrong');
+  if(e.key==='Escape'){stop();reset();inp.blur()}
+});
+$('demo').onclick=()=>play(true);$('bad').onclick=()=>play(false);
+}
+</script></body></html>

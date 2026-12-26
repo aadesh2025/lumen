@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lumen
+Comment=Preview and switch Lumen login screen designs
+Exec=lumen
+Icon=lumen
+Categories=Settings;
+Keywords=login;theme;greeter;lock;

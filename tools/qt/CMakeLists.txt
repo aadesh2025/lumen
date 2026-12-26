@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(lumen-qt6 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+add_executable(lumen-qt6 lumen-qt6.cpp)
+target_link_libraries(lumen-qt6 PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick)
+set_target_properties(lumen-qt6 PROPERTIES AUTOMOC ON)

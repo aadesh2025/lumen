@@ -1,0 +1,17 @@
+# Compiled Qt runner — built by ./tools/build.sh or install.sh
+bin/lumen-qt6
+
+# Local build directories and Python caches
+build/
+*/build/
+__pycache__/
+*.pyc
+
+# Local state, backups, Xvfb and editor files
+*.log
+*.tmp
+.DS_Store
+.swp
+
+# Prebuilt shaders in themes/built/*.qsb are intentionally committed:
+# end users should not need qsb to install Lumen.

@@ -1,0 +1,125 @@
+# Lumen
+
+**Animated Linux login screen designs, ported to universal SDDM (Qt 6).**
+
+Lumen is one SDDM Qt 6 theme that contains **39 animated login designs**: 18 original shader designs, 10 video-backed designs, and 11 hand-drawn anime/scene designs. It ships a small Qt 6 picker app and one `lumen` command, with a one-command installer that works on Arch, Debian, Ubuntu/Mint/Kali, Fedora and openSUSE (with systemd).
+
+Your current desktop session is never interrupted. Changing a design affects the **next login** only.
+
+---
+
+## Requirements
+
+- A systemd-based Linux distribution (Arch, Debian 13+, Ubuntu 24.04+, Linux Mint/Kali, Fedora 40+, openSUSE Tumbleweed or similar).
+- **SDDM 0.21+ with the Qt 6 greeter** (`QtVersion=6` is declared in `sddm/lumen/metadata.desktop`). Older SDDM builds that only ship a Qt 5 greeter cannot run Lumen.
+- Official distro packages only. No AUR, no `curl | bash`, no downloaded scripts.
+
+The installer installs the needed Qt 6, SDDM, FFmpeg and build packages using your distro's own package manager (`pacman`, `apt`, `dnf` or `zypper`).
+
+---
+
+## One-command install
+
+From the Lumen folder:
+
+```bash
+./install.sh
+```
+
+What it does (in small, clearly printed steps):
+
+1. Detects your distro and active login manager (read-only).
+2. Asks **yes/no** before changing anything (default is No).
+3. Backs up any existing Lumen/SDDM files to `/var/lib/lumen/backups/`.
+4. Installs official packages, compiles the Qt 6 runner, and installs the theme, app, command and menu icon.
+5. Points SDDM at the Lumen theme (`/etc/sddm.conf.d/90-lumen.conf`).
+6. Renders one design on a **virtual display (Xvfb)** to confirm it is not blank.
+7. Asks a **second, separate confirmation** before switching your login manager to SDDM at the next boot. By default it does **not** touch your current login manager.
+8. Rolls back its changes if any step fails.
+
+Common options:
+
+| Command | What it does |
+|---|---|
+| `./install.sh --dry-run` | Show every planned action without installing anything. |
+| `./install.sh --yes` | Non-interactive install; **never** switches login manager unless `--switch` is also given. |
+| `./install.sh --switch` | Also switch to SDDM at the next boot (still asks unless `--yes` is added). |
+| `./install.sh --uninstall` | Remove the installed theme, app, command and menu entry; offers to restore your old login manager. |
+
+Each `sudo` call is shown in the output. If passwordless sudo is off, the terminal asks for your password; Lumen never edits `/etc/sudoers`.
+
+> **Take a Timeshift snapshot before and after installing**, especially before switching login managers.
+
+---
+
+## The `lumen` command
+
+| Command | What it does |
+|---|---|
+| `lumen` | Opens the design picker app (click a design to preview it live). |
+| `lumen list` | Lists all 39 designs with their id, name, type and license. |
+| `lumen get` | Shows the design chosen for the next login. |
+| `lumen set <id>` | Chooses a design (for example `lumen set star`). Takes effect next login. |
+| `lumen test <id>` | Opens a safe preview window: type any password + Enter to unlock, or `wrong` to see the error animation. |
+| `lumen undo` | Restores the previously chosen design. |
+| `lumen update` | Pulls updates if this is a git checkout; otherwise tells you how to reinstall. Never pushes to GitHub. |
+| `lumen uninstall` | Calls the installer's uninstall step (asks for confirmation). |
+| `lumen doctor` | Read-only report: OS, paths, design count, shaders, Qt runner, and active login manager. |
+
+User choices are saved in `theme.conf.user` (the SDDM override file), so the shipped `theme.conf` defaults stay untouched. Every `set` keeps a timestamped backup under `$XDG_STATE_HOME/lumen/backups` (default `~/.local/state/lumen/backups`).
+
+---
+
+## Safety and rescue
+
+- Lumen **never** stops, restarts or disables a working `greetd` (or GDM/LightDM) unless you explicitly confirm the login-manager switch at the end of `install.sh`, and even then it only changes which service is enabled at the **next boot**.
+- `lumen test` and the picker app run on your normal desktop in a window; they never replace your login screen or capture your real screen.
+- Screenshots and recordings in this repository were rendered on a headless Xvfb display with a fake SDDM context (`tools/make_media.py`).
+
+**If the login screen ever fails to appear:**
+
+1. Press **Ctrl+Alt+F3** to open a text console and log in.
+2. Restore your previous login manager (example for greetd):
+
+   ```bash
+   sudo systemctl disable sddm.service
+   sudo systemctl enable greetd.service
+   ```
+
+3. Reboot, or restore a Timeshift snapshot.
+4. Check the SDDM log with `journalctl -u sddm -b`.
+
+To go back to SDDM's plain default theme without removing Lumen:
+
+```bash
+sudo mv /etc/sddm.conf.d/90-lumen.conf /etc/sddm.conf.d/90-lumen.conf.disabled
+```
+
+---
+
+## Designing, previews and verification
+
+- `themes/catalog.json` is the single source of truth for all 39 designs (id, description, colors, shader, credits).
+- `tools/gen_catalog.py` regenerates `sddm/lumen/Catalog.qml` from that catalog.
+- `themes/build.sh` compiles all 39 `.frag` shaders to prebuilt `.qsb` files in `themes/built/` using Qt's `qsb` tool (set `QSB=/path/to/qsb` if needed). Prebuilt `.qsb` files are shipped, so end users do **not** need `qsb`.
+- `tools/build.sh` compiles the Qt 6 runner (`bin/lumen-qt6`) used by both the picker app and `lumen test`.
+- `tools/verify_designs.py` renders all 39 designs headlessly and checks for QML errors or blank frames.
+- `tools/make_media.py` regenerates `screenshots/` (39 PNGs) and `recordings/` (short password animations) on Xvfb.
+
+Run them like this:
+
+```bash
+./tools/build.sh
+python3 tools/verify_designs.py
+python3 tools/make_media.py
+```
+
+---
+
+## Credits and licensing
+
+- The 18 original designs and the Lumen code are **GPL-3.0-or-later** (see `LICENSE`). Login-page animation creator credit: **M.S SREE AADESH**.
+- The 10 video-backed designs and 11 JJK fan-art designs use separate terms (**free use, no selling, no ads**; owners keep their rights). See `LICENSE-ARTWORK.md` and `CREDITS.md` for details. Owner names/links for those artworks were not provided; none have been invented.
+- Bundled fonts are shipped with their OFL-1.1 license text in `themes/fonts/`.
+
+See `THEMES.md` for the full list of designs and `CONTRIBUTING.md` before opening a pull request.

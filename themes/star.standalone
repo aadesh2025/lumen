@@ -1,0 +1,127 @@
+#version 440
+// Night lake under northern lights. Drawn live; reacts to the mouse, key presses, errors and login.
+layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 0) out vec4 fragColor;
+layout(std140, binding = 0) uniform buf {
+    mat4 qt_Matrix;
+    float qt_Opacity;
+    float time;
+    float wake;
+    float fail;
+    float launch;
+    float aspect;
+    vec2 mouse;      // 0..1
+    vec4 p0; vec4 p1; vec4 p2; vec4 p3; vec4 p4; vec4 p5; vec4 p6; vec4 p7; // x, y, start time, strength
+};
+
+const float HORIZON = 0.70;
+
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 1.7) * 0.15; }
+
+// ring of light spreading through the sky
+float shock(vec4 p, vec2 uv) {
+    float age = time - p.z;
+    if (p.w <= 0.0 || age < 0.0 || age > 2.2 || p.y > HORIZON) return 0.0;
+    float d = length((uv - p.xy) * vec2(aspect, 1.0)), r = age * 0.62;
+    return p.w * exp(-pow((d - r) * 16.0, 2.0)) * exp(-age * 2.1) + p.w * 0.5 * exp(-d * 7.0) * exp(-age * 3.5);
+}
+// circular wave on the water; point sits below the thing that caused it
+vec2 ripple(vec4 p, vec2 w) {
+    float age = time - p.z;
+    if (p.w <= 0.0 || age < 0.0 || age > 3.5) return vec2(0.0);
+    float y = p.y > HORIZON ? p.y : 0.80;
+    vec2 c = vec2((p.x - 0.5) * aspect / (y - HORIZON + 0.12), 1.0 / (y - HORIZON + 0.12));
+    vec2 v = (w - c) * vec2(1.0, 0.9); float d = length(v);
+    float front = age * 2.6;
+    float a = sin((d - front) * 9.0) * exp(-pow((d - front) * 1.5, 2.0)) * exp(-age * 1.1);
+    return p.w * a * v / (d + 0.05);
+}
+
+vec3 stars(vec2 p, float scale, float keep) {
+    vec2 g = p * scale, i = floor(g), f = fract(g) - 0.5;
+    float h = hash(i);
+    if (h < keep) return vec3(0.0);
+    vec2 o = (vec2(hash(i + 3.1), hash(i + 8.7)) - 0.5) * 0.7;
+    float tw = 0.6 + 0.4 * sin(time * (0.6 + h * 2.4) + h * 60.0);
+    float s = smoothstep(0.11, 0.0, length(f - o)) * tw * (h - keep) / (1.0 - keep);
+    return s * mix(vec3(0.75, 0.9, 1.0), vec3(1.0, 0.82, 0.65), hash(i + 5.5));
+}
+
+// p.x: aspect-corrected, centred; p.y: 0 at the horizon, 1 at the top
+vec3 sky(vec2 p, float glowBoost, bool withStars) {
+    vec3 col = mix(vec3(0.045, 0.115, 0.115), vec3(0.006, 0.014, 0.026), smoothstep(0.0, 0.85, p.y));
+    col += vec3(0.16, 0.075, 0.035) * exp(-p.y * 9.0) * (0.6 + 0.4 * sin(p.x * 1.1 + 0.6)); // last warm light
+    if (withStars) col += stars(p + vec2(time * 0.0012, 0.0), 26.0, 0.80) * 0.9 + stars(p + 4.0, 58.0, 0.86) * 0.5;
+
+    vec2 m = vec2((mouse.x - 0.5) * aspect, (HORIZON - mouse.y) / HORIZON);
+    float pull = exp(-pow((p.x - m.x) * 1.9, 2.0));
+    float t = time;
+    for (int i = 0; i < 3; i++) {
+        float k = float(i);
+        float w = fbm(vec2(p.x * (1.0 + 0.25 * k) + k * 5.3 + t * 0.035, t * 0.055 + k * 2.0));
+        float base = 0.20 + 0.17 * k + 0.50 * (w - 0.5);
+        base += (clamp(m.y, 0.1, 0.8) - base) * pull * 0.34;
+        float d = p.y - base;
+        float curtain = d > 0.0 ? exp(-d * (4.6 + k)) : exp(d * 34.0);
+        float rays = 0.35 + 0.65 * noise(vec2(p.x * 17.0 + w * 15.0 + t * 0.22, k * 9.0 + t * 0.16));
+        float fine = 0.75 + 0.25 * noise(vec2(p.x * 62.0 + w * 26.0 - t * 0.5, k));
+        vec3 low = mix(vec3(0.33, 0.86, 0.55), vec3(0.16, 0.66, 0.66), k * 0.5);
+        vec3 high = mix(vec3(0.10, 0.40, 0.52), vec3(0.80, 0.40, 0.30), 0.35 * k);
+        vec3 c = mix(low, high, smoothstep(0.0, 0.42, d));
+        c = mix(c, mix(vec3(0.95, 0.17, 0.12), vec3(0.45, 0.05, 0.12), smoothstep(0.0, 0.4, d)), fail);
+        col += c * curtain * rays * fine * (0.50 - 0.09 * k) * (1.0 + 0.5 * pull + glowBoost * 2.2 + launch * 1.6) * (1.0 - 0.22 * wake * (1.0 - fail));
+    }
+    // far mountains and a treeline
+    float ridge = 0.055 + 0.16 * fbm(vec2(p.x * 1.5 + 11.0, 2.0)) * (0.5 + 0.5 * smoothstep(0.1, 1.0, abs(p.x)));
+    col = mix(col, vec3(0.012, 0.034, 0.040) + col * 0.10, smoothstep(0.004, -0.004, p.y - ridge));
+    float trees = 0.018 + 0.035 * noise(vec2(p.x * 7.0, 4.0)) + 0.022 * abs(fract(p.x * 38.0 + noise(vec2(p.x * 9.0, 1.0))) - 0.5) * 2.0 * noise(vec2(p.x * 38.0, 9.0));
+    return mix(col, vec3(0.004, 0.012, 0.014), smoothstep(0.003, -0.003, p.y - trees));
+}
+
+void main() {
+    vec2 uv = qt_TexCoord0;
+    // login: tip the view up and rush into the sky
+    vec2 c = vec2(0.5, 0.32);
+    float go = launch * launch;
+    uv = c + (uv - c) * (1.0 - 0.55 * go);
+    uv.y -= 0.22 * go;
+    uv += (mouse - 0.5) * vec2(-0.014, -0.010);
+
+    float x = (uv.x - 0.5) * aspect;
+    vec3 col;
+    if (uv.y < HORIZON) {
+        float s = shock(p0, uv) + shock(p1, uv) + shock(p2, uv) + shock(p3, uv) + shock(p4, uv) + shock(p5, uv) + shock(p6, uv) + shock(p7, uv);
+        col = sky(vec2(x, (HORIZON - uv.y) / HORIZON), s, true);
+        col += mix(vec3(0.45, 0.85, 0.66), vec3(0.9, 0.25, 0.18), fail) * s * 0.22;
+    } else {
+        float dy = uv.y - HORIZON, z = 1.0 / (dy + 0.12);
+        vec2 w = vec2(x * z, z);
+        vec2 r = ripple(p0, w) + ripple(p1, w) + ripple(p2, w) + ripple(p3, w) + ripple(p4, w) + ripple(p5, w) + ripple(p6, w) + ripple(p7, w);
+        float swell = noise(vec2(w.x * 3.2 + time * 0.25, w.y * 9.0 - time * 0.6)) - 0.5;
+        float chop = noise(vec2(w.x * 11.0 - time * 0.4, w.y * 26.0 + time * 0.9)) - 0.5;
+        float amt = smoothstep(0.0, 0.12, dy);
+        vec2 q = vec2(x + (swell * 0.05 + chop * 0.02) * amt + r.x * 0.10, dy / HORIZON * 1.9 + (swell * 0.05 + chop * 0.035) * amt + r.y * 0.07);
+        col = sky(vec2(q.x, max(q.y, 0.0)), 0.0, false) * mix(0.82, 0.34, smoothstep(0.0, 0.3, dy));
+        col += mix(vec3(0.35, 0.75, 0.60), vec3(0.8, 0.2, 0.15), fail) * max(r.x + r.y, 0.0) * 0.16;
+        col += vec3(0.10, 0.17, 0.16) * exp(-dy * 60.0) * 0.5; // mist line
+    }
+
+    // light streaks while flying up
+    if (launch > 0.0) {
+        vec2 v = (qt_TexCoord0 - c) * vec2(aspect, 1.0); float a = atan(v.y, v.x) * 60.0, d = length(v);
+        float h = hash(vec2(floor(a), 3.0));
+        float run = fract(h * 7.0 + time * (1.2 + h) - log(d + 0.02) * 0.55);
+        float line = smoothstep(0.5, 0.1, abs(fract(a) - 0.5)) * step(0.55, h) * smoothstep(0.75, 1.0, 1.0 - run) * smoothstep(0.03, 0.4, d);
+        col += mix(vec3(0.7, 0.95, 0.85), vec3(1.0, 0.8, 0.6), hash(vec2(floor(a), 8.0))) * line * smoothstep(0.1, 0.7, launch) * 1.3;
+    }
+
+    col *= 1.0 - 0.45 * pow(length((qt_TexCoord0 - 0.5) * vec2(1.0, 0.9)) * 1.25, 3.0);
+    col = col / (1.0 + col * 0.35);
+    col += (hash(qt_TexCoord0 * 917.0 + fract(time)) - 0.5) / 160.0; // hides colour banding
+    fragColor = vec4(col, 1.0) * qt_Opacity;
+}

@@ -1,0 +1,193 @@
+#!/bin/bash
+# Lumen — animated Linux login screen designs. Unified app + command line.
+# Safe by design: never starts, stops or edits a display manager.
+set -euo pipefail
+
+SELF="$(readlink -f "$0")"
+BIN_DIR="$(dirname "$SELF")"
+if [ -d "$BIN_DIR/../sddm/lumen" ]; then
+    ROOT="$(cd "$BIN_DIR/.." && pwd)"
+    THEME_DIR="${LUMEN_THEME_DIR:-$ROOT/sddm/lumen}"
+    APP_DIR="$ROOT/tools/qt"
+    QT_BIN="${LUMEN_QT_BIN:-$(command -v lumen-qt6 || echo "$BIN_DIR/lumen-qt6")}"
+    INSTALLER="$ROOT/install.sh"
+else
+    THEME_DIR="${LUMEN_THEME_DIR:-/usr/share/sddm/themes/lumen}"
+    APP_DIR="${LUMEN_APP_DIR:-/usr/local/share/lumen}"
+    QT_BIN="${LUMEN_QT_BIN:-/usr/local/bin/lumen-qt6}"
+    INSTALLER="/usr/local/share/lumen/install.sh"
+fi
+CATALOG="$THEME_DIR/themes/catalog.json"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/lumen"
+BACKUPS="$STATE/backups"
+LAST="$STATE/last-theme"
+
+usage() {
+    cat <<'EOF'
+Lumen — animated Linux login screen designs
+
+Usage:
+  lumen                  open the design picker app
+  lumen list             show all 39 designs
+  lumen set <id>         choose a design for the next login
+  lumen get              show the design in use
+  lumen test <id>        preview a design in a safe test window
+  lumen undo             go back to the previous design
+  lumen update           update Lumen from git (if installed from a git checkout)
+  lumen uninstall        remove Lumen (asks for confirmation)
+  lumen doctor           read-only check of Lumen and your login setup
+EOF
+}
+
+die() { echo "lumen: $*" >&2; exit 2; }
+conf_file() {
+    if [ -f "$THEME_DIR/theme.conf.user" ]; then echo "$THEME_DIR/theme.conf.user";
+    elif [ -f "$THEME_DIR/theme.conf" ]; then
+        # On a system install, user choices belong in theme.conf.user (SDDM override file),
+        # so the shipped theme.conf defaults stay intact.
+        if [ ! -w "$THEME_DIR" ] || [[ "$THEME_DIR" == /usr/* ]]; then echo "$THEME_DIR/theme.conf.user";
+        else echo "$THEME_DIR/theme.conf"; fi
+    else die "Lumen theme config not found in $THEME_DIR (run install.sh first)";
+    fi
+}
+current_id() {
+    local f
+    for f in "$THEME_DIR/theme.conf.user" "$THEME_DIR/theme.conf"; do
+        if [ -f "$f" ]; then
+            grep -E '^[[:space:]]*current[[:space:]]*=' "$f" | tail -1 | cut -d= -f2- | tr -d '[:space:]'
+            return 0
+        fi
+    done
+    echo ""
+}
+known() {
+    local id="${1:-}"
+    [[ "$id" =~ ^[a-z0-9_-]+$ ]] || die "Invalid design id: $id"
+    if [ -f "$CATALOG" ]; then
+        python3 - "$CATALOG" "$id" <<'PY' || exit 2
+import json, sys
+cat = json.load(open(sys.argv[1]))
+if not any(t["id"] == sys.argv[2] for t in cat):
+    print("Unknown design:", sys.argv[2], file=sys.stderr)
+    sys.exit(2)
+PY
+    elif [ -f "$THEME_DIR/themes/built/$id.qsb" ]; then
+        :
+    else
+        die "Unknown design: $id"
+    fi
+}
+write_current() {
+    local id="$1" keep_last="${2:-}" conf tmp prev
+    conf="$(conf_file)"
+    prev="$(current_id || true)"
+    mkdir -p "$BACKUPS"
+    if [ -n "$prev" ] && [ "$prev" != "$id" ] && [ -z "$keep_last" ]; then
+        printf '%s\n' "$prev" > "$LAST"
+    fi
+    if [ -f "$conf" ]; then
+        cp -a "$conf" "$BACKUPS/$(date +%Y%m%d%H%M%S)-$(basename "$conf")"
+    fi
+    tmp="$(mktemp)"
+    printf '[General]\ncurrent=%s\n' "$id" > "$tmp"
+    if [ -w "$conf" ]; then
+        mv "$tmp" "$conf"
+    elif sudo -n true 2>/dev/null; then
+        sudo -n install -m 0644 "$tmp" "$conf"
+        rm -f "$tmp"
+    else
+        echo "lumen: need sudo to save the design. Run this instead:" >&2
+        printf '  printf "[General]\\ncurrent=%s\\n" | sudo tee %s >/dev/null\n' "$id" "$conf" >&2
+        rm -f "$tmp"
+        return 1
+    fi
+}
+design_name() {
+    [ -f "$CATALOG" ] || { echo "$1"; return; }
+    python3 - "$CATALOG" "$1" <<'PY'
+import json, sys
+print(next((t["name"] for t in json.load(open(sys.argv[1])) if t["id"] == sys.argv[2]), sys.argv[2]))
+PY
+}
+
+case "${1:-gui}" in
+    gui|open)
+        [ -x "$QT_BIN" ] || die "lumen-qt6 not found at $QT_BIN (run install.sh or build tools/qt)"
+        exec "$QT_BIN" --mode gui --qml "$APP_DIR/main.qml" --root "$THEME_DIR" --cli "$SELF"
+        ;;
+    get)
+        current_id
+        ;;
+    list)
+        [ -f "$CATALOG" ] || die "Catalog not found: $CATALOG"
+        now="$(current_id || true)"
+        python3 - "$CATALOG" "$now" <<'PY'
+import json, sys
+cat = json.load(open(sys.argv[1]))
+now = sys.argv[2]
+for t in cat:
+    mark = "  <-- in use" if t["id"] == now else ""
+    print(f"{t['id']:14} {t['name']:22} {t['type']:9} {t['license']}{mark}")
+print(f"\n{len(cat)} designs total")
+PY
+        ;;
+    set)
+        known "${2:-}"
+        write_current "$2"
+        echo "Lumen design: $(design_name "$2") ($2)"
+        echo "Takes effect at the next login. Your current session is untouched."
+        ;;
+    test)
+        known "${2:-}"
+        [ -x "$QT_BIN" ] || die "lumen-qt6 not found at $QT_BIN (run install.sh or build tools/qt)"
+        echo "Safe preview: type any password + Enter to unlock, or 'wrong' to see the error. Close the window to exit."
+        exec "$QT_BIN" --mode preview --root "$THEME_DIR" --cli "$SELF" --theme "$2"
+        ;;
+    undo)
+        [ -f "$LAST" ] || die "No previous design recorded; nothing to undo."
+        prev="$(tr -d '[:space:]' < "$LAST")"
+        known "$prev"
+        write_current "$prev" keep_last
+        rm -f "$LAST"
+        echo "Restored: $(design_name "$prev") ($prev)"
+        ;;
+    update)
+        if [ -d "$ROOT/.git" ]; then
+            git -C "$ROOT" pull --ff-only
+        else
+            echo "No git checkout here. To update, download the latest source and run install.sh again."
+            echo "Lumen never pushes to GitHub by itself."
+        fi
+        ;;
+    uninstall)
+        if [ -x "$INSTALLER" ]; then
+            exec "$INSTALLER" --uninstall
+        else
+            die "installer not found at $INSTALLER"
+        fi
+        ;;
+    doctor)
+        echo "== Lumen doctor (read-only) =="
+        echo "OS: $(. /etc/os-release; echo "${PRETTY_NAME:-unknown}")  ($(uname -srm))"
+        echo "Theme dir: $THEME_DIR"
+        echo "Config: $(conf_file || echo none)${THEME_DIR:+ (default: $THEME_DIR/theme.conf)}"
+        echo "Current design: $(current_id || echo unknown)"
+        echo "Catalog: $([ -f "$CATALOG" ] && python3 -c 'import json,sys;print(len(json.load(open(sys.argv[1]))),"designs")' "$CATALOG" || echo missing)"
+        echo "Compiled shaders: $(find "$THEME_DIR/themes/built" -maxdepth 1 -name '*.qsb' 2>/dev/null | wc -l)"
+        echo "Videos: $(find "$THEME_DIR/themes/video" -maxdepth 1 -name '*.mp4' 2>/dev/null | wc -l)"
+        echo "Qt6 runner: $([ -x "$QT_BIN" ] && echo "$QT_BIN" || echo MISSING)"
+        for c in qml6 ffmpeg python3 cmake g++; do
+            printf '  %-10s %s\n' "$c" "$(command -v "$c" || echo missing)"
+        done
+        printf '  %-10s %s\n' "qsb" "${QSB:-$(command -v qsb || command -v qsb6 || ls /usr/lib/qt6/bin/qsb /usr/lib64/qt6/bin/qsb 2>/dev/null | head -1 || echo missing)}"
+        echo "Display managers (read-only):"
+        for dm in sddm greetd gdm lightdm; do
+            st="$(systemctl is-active "$dm.service" 2>/dev/null || true)"
+            printf '  %-10s %s\n' "$dm" "${st:-not found}"
+        done
+        echo "Backups: $(find "$BACKUPS" -maxdepth 1 -type f 2>/dev/null | wc -l)  Last: $(cat "$LAST" 2>/dev/null || echo none)"
+        ;;
+    *)
+        usage; exit 2
+        ;;
+esac
