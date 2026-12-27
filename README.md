@@ -6,6 +6,17 @@ Lumen is one SDDM Qt 6 theme that contains **39 animated login designs**: 18 ori
 
 Your current desktop session is never interrupted. Changing a design affects the **next login** only.
 
+## Screenshots
+
+A few of the 39 designs (all rendered headlessly on Xvfb — never from a real login screen):
+
+| | | |
+|---|---|---|
+| [![Star Sword](screenshots/star.png)](screenshots/star.png)<br>**Star Sword** · original | [![Koi Pond](screenshots/koi.png)](screenshots/koi.png)<br>**Koi Pond** · original | [![Orbit Sunrise](screenshots/spaceorbit.png)](screenshots/spaceorbit.png)<br>**Orbit Sunrise** · original |
+| [![Rain Window](screenshots/realglass.png)](screenshots/realglass.png)<br>**Rain Window** · video | [![Gojo](screenshots/gojo.png)](screenshots/gojo.png)<br>**Gojo** · hand-drawn | [![Yuji](screenshots/yuji.png)](screenshots/yuji.png)<br>**Yuji** · hand-drawn |
+
+See [THEMES.md](THEMES.md) for all 39 designs and their full-size previews, and [recordings/](recordings/) for short password animations (`star-success.mp4`, `koi-wrong.mp4`, `realglass-success.mp4`, `yuji-success.mp4`).
+
 ---
 
 ## Requirements
