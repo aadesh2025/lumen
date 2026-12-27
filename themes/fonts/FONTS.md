@@ -1,6 +1,6 @@
 # Bundled fonts
 
-Every bundled font declares **SIL Open Font License 1.1** in its own embedded font `name` table. The full OFL-1.1 text is in `licenses/OFL-1.1.txt`. Sources below are taken directly from each font's embedded copyright notice (no guesses).
+Every bundled font declares **SIL Open Font License 1.1** in its own embedded font `name` table. Each font has its own official licence file in `licenses/`. Sources below are taken directly from each font's embedded copyright notice (no guesses).
 
 | File | Family | Copyright / project source | License |
 |---|---|---|---|

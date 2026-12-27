@@ -31,7 +31,7 @@ Credit: M.S SREE AADESH.
 
 ## Video backgrounds (NOT GPL, see LICENSE-ARTWORK.md)
 
-User said no owner name/link needed for these 10 videos.
+Owner names and source links are not listed for these 10 videos. See "Is this yours?" below.
 
 | ID | Name | Video file | Owner/author | Source link |
 |---|---|---|---|---|
@@ -48,7 +48,7 @@ User said no owner name/link needed for these 10 videos.
 
 ## Jujutsu Kaisen fan-art designs (NOT GPL, see LICENSE-ARTWORK.md)
 
-User said no owner name/link needed for these 11 JJK fan-art designs. These are fan-art designs and are not affiliated with or endorsed by the Jujutsu Kaisen rights holders.
+Owner names and source links are not listed for these 11 designs. They are fan-art designs and are not affiliated with or endorsed by the Jujutsu Kaisen rights holders.
 
 | ID | Name | Owner/author | Source link |
 |---|---|---|---|
@@ -66,14 +66,18 @@ User said no owner name/link needed for these 11 JJK fan-art designs. These are 
 
 ## Fonts
 
-Font license files are in `themes/fonts/licenses/`. Before public release, verify the exact license and source for EACH font and keep the matching upstream license text.
+All are under the SIL Open Font License 1.1.
 
-| Font file | Family (expected) | License | Source |
+| Font file | Family | Licence file | Source |
 |---|---|---|---|
-| `ShipporiMincho-Medium.ttf` | Shippori Mincho | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `ZenMaruGothic-Medium.ttf` | Zen Maru Gothic | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `DotGothic16-Regular.ttf` | DotGothic16 | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `YoungSerif-Regular.ttf` | Young Serif | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `BigShoulders.ttf` | Big Shoulders Display | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `Michroma-Regular.ttf` | Michroma | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
-| `Unbounded.ttf` | Unbounded | SIL OFL 1.1 (verify) | Google Fonts (verify link) |
+| `ShipporiMincho-Medium.ttf` | Shippori Mincho | [ShipporiMincho-OFL.txt](themes/fonts/licenses/ShipporiMincho-OFL.txt) | https://github.com/fontdasu/ShipporiMincho |
+| `ZenMaruGothic-Medium.ttf` | Zen Maru Gothic | [ZenMaruGothic-OFL.txt](themes/fonts/licenses/ZenMaruGothic-OFL.txt) | https://github.com/googlefonts/zen-marugothic |
+| `DotGothic16-Regular.ttf` | DotGothic16 | [DotGothic16-OFL.txt](themes/fonts/licenses/DotGothic16-OFL.txt) | https://github.com/fontworks-fonts/DotGothic16 |
+| `YoungSerif-Regular.ttf` | Young Serif | [YoungSerif-OFL.txt](themes/fonts/licenses/YoungSerif-OFL.txt) | https://github.com/noirblancrouge/YoungSerif |
+| `BigShoulders.ttf` | Big Shoulders | [BigShoulders-OFL.txt](themes/fonts/licenses/BigShoulders-OFL.txt) | https://github.com/xotypeco/big_shoulders |
+| `Michroma-Regular.ttf` | Michroma | [Michroma-OFL.txt](themes/fonts/licenses/Michroma-OFL.txt) | https://github.com/googlefonts/Michroma-font |
+| `Unbounded.ttf` | Unbounded | [Unbounded-OFL.txt](themes/fonts/licenses/Unbounded-OFL.txt) | https://github.com/googlefonts/unbounded |
+
+## Is this yours?
+
+If you own any artwork here and want it credited or removed, [open an issue](https://github.com/aadesh2025/lumen/issues).

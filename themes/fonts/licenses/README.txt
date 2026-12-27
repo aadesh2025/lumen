@@ -1,15 +1,9 @@
-This folder contains font license texts.
+Font licences
+=============
 
-OFL-1.1.txt is the SIL Open Font License, Version 1.1 text (common for Google Fonts).
-Before public release, verify the exact license for EACH font in ../ and keep the matching
-upstream license file/name here (or a per-font copy). Do not assume without checking the font's
-source page/metadata.
+Every bundled font is under the SIL Open Font License 1.1.
+Each <Family>-OFL.txt file here is the official licence, with that font's own
+copyright notice, copied from https://github.com/google/fonts (folder ofl/).
+The bundled .ttf files are identical to the copies there (checked 2026-12-27).
 
-Fonts currently bundled:
-- BigShoulders.ttf
-- DotGothic16-Regular.ttf
-- Michroma-Regular.ttf
-- ShipporiMincho-Medium.ttf
-- Unbounded.ttf
-- YoungSerif-Regular.ttf
-- ZenMaruGothic-Medium.ttf
+See ../FONTS.md for the list.

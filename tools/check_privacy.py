@@ -78,8 +78,10 @@ def check_catalog():
                 videos.add(vp.resolve())
         if not (ROOT / "screenshots" / f"{tid}.png").is_file():
             issues.append(f"catalog {tid}: missing screenshot")
-        if t.get("credit") not in ("M.S SREE AADESH", "No owner name/link provided (per user instruction)"):
-            issues.append(f"catalog {tid}: unexpected credit value")
+        if not str(t.get("credit") or "").strip():
+            issues.append(f"catalog {tid}: missing credit")
+        if not str(t.get("license") or "").strip():
+            issues.append(f"catalog {tid}: missing license")
         if t.get("type") not in ("original", "video", "fan-art"):
             issues.append(f"catalog {tid}: unexpected type {t.get('type')}")
     for p in (ROOT / "themes" / "built").glob("*.qsb"):

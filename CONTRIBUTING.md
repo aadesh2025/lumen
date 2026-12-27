@@ -2,24 +2,31 @@
 
 Thanks for helping share Lumen designs! Please keep these guardrails so the project stays safe to install and legal to redistribute.
 
-## Before you open a pull request
+## Share a design or a fix
 
-1. **Take a Timeshift snapshot** before testing installer or login-manager changes.
-2. **Never include private data.** No personal home paths, usernames, e-mail addresses, phone numbers, IP addresses, MAC addresses, serial numbers, private keys, or real screen/hyprlock captures. Run `python3 tools/check_privacy.py` before pushing; it must pass.
-3. **Never touch** partitions, filesystems, `fstab`, GRUB, bootloader/EFI, firmware, or `/etc/sudoers*`. Hardware access is read-only.
-4. **Do not change, restart or disable a working `greetd`** (or any working display manager) while developing. Test on Xvfb with `lumen test <id>` or `python3 tools/verify_designs.py`.
-5. **Strip video metadata** before adding or editing an `.mp4`:
+1. On GitHub, press **Fork** to make your own copy of Lumen.
+2. Download your copy and make a branch (a separate line of work): `git clone https://github.com/<your-name>/lumen && cd lumen && git switch -c my-design`
+3. Make your change, then run the checks below.
+4. Upload it: `git add -A && git commit -m "Add my design" && git push -u origin my-design`
+5. On GitHub, press **Compare & pull request**. GitHub runs the automatic checks, and the maintainer reviews it before anything is accepted.
+
+## Rules
+
+1. **Only share what you may share.** Send work you made, or work whose owner gave you permission. Say which in the pull request. Code and original designs you contribute are licensed GPL-3.0-or-later.
+2. **Never include private data:** home folder paths, usernames, e-mail or IP addresses, serial numbers, keys, or captures of your real screen.
+3. **Never touch** partitions, filesystems, `fstab`, GRUB, bootloader/EFI, firmware, or `/etc/sudoers*`.
+4. **Keep your working login screen** while developing. Preview with `lumen test <id>` or `python3 tools/verify_designs.py`.
+5. **Strip video metadata** (hidden details saved inside the file) before adding an `.mp4`:
    ```bash
    ffmpeg -i input.mp4 -map_metadata -1 -c copy output.mp4
    ```
-6. **Credit correctly.** Never invent an owner name, link or e-mail for artwork. If the owner is unknown, use `Not provided` in `CREDITS.md` and `No owner name/link provided` in `themes/catalog.json`. Original code/shaders are GPL-3.0-or-later; video and JJK fan art follow `LICENSE-ARTWORK.md` (free use, no selling, no ads).
-7. **Fonts** must include their license text (see `themes/fonts/FONTS.md`).
-8. **Do not push or publish** anything until the project owner explicitly says yes. Lumen's own `lumen update` never pushes.
+6. **Credit correctly.** Never invent an owner name or link. If the owner is unknown, write `Not provided` in `CREDITS.md`.
+7. **Fonts** must include their own licence file (see `themes/fonts/FONTS.md`).
 
 ## Adding a new design
 
 1. Add the compiled shader to `themes/built/<id>.qsb` (build from `themes/<id>.frag` with `./themes/build.sh`) or add a video under `themes/video/` (metadata stripped).
-2. Add one entry to `themes/catalog.json` with: `id`, `name`, `about`, `shader`/`video`, colors, `type` (`original`, `video` or `fan-art`), `license`, and `credit`.
+2. Add one entry to `themes/catalog.json` with: `id`, `name`, `about`, `shader`/`video`, colors, `type` (`original`, `video` or `fan-art`), `license`, and `credit` (your name or nickname).
 3. Regenerate the QML catalog: `python3 tools/gen_catalog.py`.
 4. Add a screenshot `screenshots/<id>.png` (headless render only) and a row in `THEMES.md`.
 5. Verify every design still renders: `python3 tools/verify_designs.py` and `python3 tools/check_privacy.py`.

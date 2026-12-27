@@ -2,6 +2,8 @@
 
 **39 animated login screens for Linux, switched with one button.**
 
+[![Checks](https://github.com/aadesh2025/lumen/actions/workflows/check.yml/badge.svg)](https://github.com/aadesh2025/lumen/actions/workflows/check.yml)
+
 Every letter you type changes the scene, a wrong password gets its own reaction, and the right one launches you into your desktop.
 
 | | |
@@ -125,4 +127,4 @@ Click a group to open it. Descriptions are in [THEMES.md](THEMES.md).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a design and run the tests.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to share your own design with a pull request. Changes are listed in [CHANGELOG.md](CHANGELOG.md).

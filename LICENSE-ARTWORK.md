@@ -16,6 +16,10 @@ This file applies to the **video backgrounds** and the **11 Jujutsu Kaisen fan-a
 - The original owners keep their rights.
 - Anyone selling or using these in advertising must remove them.
 
+## Removal requests
+
+If you own any of this material and want it credited or removed, [open an issue](https://github.com/aadesh2025/lumen/issues) on this repository.
+
 ## Important note
 
 The project owner stated that the relevant owners agreed to these conditions by email. This repository does **not** include those emails, does **not** include anyone's email address, and this note is **not** independent legal verification of that permission. If you are redistributing, selling, bundling commercially, or using these in advertising, you must remove the covered material unless you have your own permission from the rights holders.

@@ -1,0 +1,35 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  files:
+    name: Files and privacy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: for f in install.sh bin/lumen tools/*.sh themes/build.sh; do bash -n "$f"; done
+      - run: python3 tools/check_privacy.py
+      - run: python3 tools/gen_catalog.py && git diff --exit-code
+  install:
+    name: Install on ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Arch, image: "archlinux:latest", prepare: "pacman -Syu --noconfirm" }
+          - { name: Debian 13, image: "debian:trixie", prepare: "true" }
+          - { name: Kali, image: "kalilinux/kali-rolling", prepare: "true" }
+          - { name: Fedora 42, image: "fedora:42", prepare: "true" }
+          - { name: openSUSE Tumbleweed, image: "opensuse/tumbleweed", prepare: "zypper --non-interactive install --force-resolution diffutils tar gzip" }
+    container: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.prepare }}
+      - uses: actions/checkout@v4
+      - run: bash tools/ci_install_test.sh
