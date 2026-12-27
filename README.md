@@ -28,6 +28,19 @@ See [THEMES.md](THEMES.md) for all 39 designs and their full-size previews, and 
 
 The installer installs the needed Qt 6, SDDM, FFmpeg and build packages using your distro's own package manager (`pacman`, `apt`, `dnf` or `zypper`).
 
+### Resource usage (measured on the creator's PC)
+
+Test system: **Intel i7 (12 threads), 32 GB RAM (~18 GB free), Intel graphics running the desktop; NVIDIA card idle.**
+
+| Login page | RAM | CPU | Graphics chip (Intel iGPU) |
+|---|---|---|---|
+| Plain static page | about 310 MB | 0% | 0% |
+| Animated, no video (Orbit Sunrise, Clear Shore) | about 300 MB | 1–1.5% | 41–70% |
+| Animated, with video (Torii Mist, Rain Window, Burning King, Cosmic Energy) | about 620 MB | about 2% | 24–63% |
+| After you log in | 0 | 0% | 0% |
+
+Lumen only runs while the login screen is up. Once you log in, SDDM's greeter exits and Lumen uses **no RAM, CPU or GPU**. Numbers will vary with your screen resolution, refresh rate and graphics driver.
+
 ---
 
 ## One-command install
