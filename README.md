@@ -55,12 +55,12 @@ Container tests do not show a real login screen.
 
 Measured on one laptop (Intel i7-9850H, Intel graphics, 1920x1080), using the preview of the waiting screen with a desktop and live wallpaper also running:
 
-| Designs | RAM | Graphics memory | CPU (whole laptop) | Graphics chip |
-|---|---|---|---|---|
-| Shader and drawn (5 tested) | about 70 MB | 65 to 95 MB | under 0.5% | 78 to 89% |
-| Video (3 tested) | about 300 MB | 340 to 400 MB | about 1% | 67 to 79% |
+| Designs | RAM | Graphics memory | CPU (whole laptop) | Graphics chip | Frames per second |
+|---|---|---|---|---|---|
+| Shader and drawn (5 tested) | about 70 MB | 65 to 75 MB | under 1% | 62 to 78% | 28 to 52 |
+| Video (3 tested) | about 300 MB | 110 to 360 MB | about 1.5% | 51 to 65% | 40 to 60 |
 
-The graphics chip works hard while the screen is showing, so expect extra battery use. Closing the preview leaves nothing running. Typing, the unlock animation and a real login have not been measured.
+Effects are drawn at about 720p and scaled up, which keeps them much smoother on integrated graphics. Heavier drawn designs such as Gojo are still below 30 frames per second on this laptop. The graphics chip works hard while the screen is showing, so expect extra battery use. Closing the preview leaves nothing running. Typing, the unlock animation and a real login have not been measured.
 
 ## Safety and rescue
 

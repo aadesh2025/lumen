@@ -22,6 +22,7 @@ Item {
     property int letters: 0
     property real detail: Screen.devicePixelRatio   // draw at the screen's full resolution
     property real ease: 1        // lowered only if the graphics chip cannot keep up
+    readonly property real sharpness: 0.67   // effects are drawn at about 720p on a 1080p screen, then scaled up
     property int frames: 0
     property real spent: 0
     readonly property real u: height / 720
@@ -158,7 +159,7 @@ Item {
         fragmentShader: Qt.resolvedUrl(scene.rootDir + (scene.theme.shader ?? ("built/" + scene.theme.id + ".qsb")))
         layer.enabled: true
         layer.smooth: true
-        layer.textureSize: Qt.size(Math.max(2, Math.round(width * scene.detail * scene.ease * (scene.theme.detail ?? 1))), Math.max(2, Math.round(height * scene.detail * scene.ease * (scene.theme.detail ?? 1))))
+        layer.textureSize: Qt.size(Math.max(2, Math.round(width * scene.detail * scene.sharpness * scene.ease * (scene.theme.detail ?? 1))), Math.max(2, Math.round(height * scene.detail * scene.sharpness * scene.ease * (scene.theme.detail ?? 1))))
 
         Timer {
             id: tick
