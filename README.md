@@ -55,7 +55,7 @@ A few of the 39 designs (all rendered headlessly on Xvfb — never from a real l
 
 </details>
 
-See [THEMES.md](THEMES.md) for all 39 designs and their full-size previews, and [recordings/](recordings/) for short password animations (`star-success.mp4`, `koi-wrong.mp4`, `realglass-success.mp4`, `yuji-success.mp4`).
+For descriptions and credits of all 39 designs, see [THEMES.md](THEMES.md). Short password animations are in [recordings/](recordings/) (`star-success.mp4`, `koi-wrong.mp4`, `realglass-success.mp4`, `yuji-success.mp4`).
 
 ---
 
