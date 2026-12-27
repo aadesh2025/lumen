@@ -214,7 +214,7 @@ Item {
     component Words: Column {
         property real cx
         property real cy
-        x: scene.theme.align === "center" ? scene.width * cx - width / 2 : scene.width * cx
+        x: scene.theme.align === "center" ? scene.width * cx - width / 2 : Math.min(scene.width * cx, scene.width - width - 24 * scene.u)
         y: scene.height * cy - height / 2
         spacing: 8 * scene.u
     }
