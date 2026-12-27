@@ -90,8 +90,12 @@ write_current() {
     fi
     tmp="$(mktemp)"
     printf '[General]\ncurrent=%s\n' "$id" > "$tmp"
-    if [ -w "$conf" ]; then
-        mv "$tmp" "$conf"
+    if [ -w "$conf" ] || [ -w "$(dirname "$conf")" ]; then
+        install -m 0644 "$tmp" "$conf"
+        rm -f "$tmp"
+    elif [ "$(id -u)" = 0 ]; then
+        install -m 0644 "$tmp" "$conf"
+        rm -f "$tmp"
     elif sudo -n true 2>/dev/null; then
         sudo -n install -m 0644 "$tmp" "$conf"
         rm -f "$tmp"

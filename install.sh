@@ -66,10 +66,10 @@ detect_os() {
 
 deps_for() {
     case "$1" in
-        arch)   echo "sddm qt6-base qt6-declarative qt6-multimedia qt6-shadertools ffmpeg python3 cmake gcc xorg-server-xvfb" ;;
-        debian) echo "sddm qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtmultimedia ffmpeg python3 cmake g++ xvfb" ;;
-        fedora) echo "sddm qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtshadertools ffmpeg python3 cmake gcc-c++ xorg-x11-server-Xvfb" ;;
-        suse)   echo "sddm-qt6 qt6-declarative qt6-multimedia qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-shadertools-devel ffmpeg python3 cmake gcc xorg-x11-server-Xvfb" ;;
+        arch)   echo "sddm qt6-base qt6-declarative qt6-multimedia qt6-shadertools ffmpeg python3 cmake make gcc xorg-server-xvfb" ;;
+        debian) echo "sddm qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qml6-module-qtqml-workerscript qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtmultimedia ffmpeg python3 cmake make g++ xvfb" ;;
+        fedora) echo "sddm qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtshadertools ffmpeg python3 cmake make gcc-c++ xorg-x11-server-Xvfb" ;;
+        suse)   echo "sddm-qt6 qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-shadertools-devel ffmpeg python3 cmake make gcc xorg-x11-server-Xvfb" ;;
     esac
 }
 
@@ -93,6 +93,18 @@ active_dm() {
         fi
     done
     echo ""
+}
+
+# SDDM 0.20 ships a Qt 5 greeter; SDDM 0.21+ either links its greeter to Qt 6
+# or provides a separate sddm-greeter-qt6 binary (Arch). Refuse to install a
+# QtVersion=6 login theme when no Qt 6 greeter exists.
+check_sddm_qt6() {
+    local g found=0
+    for g in /usr/bin/sddm-greeter-qt6 "$(command -v sddm-greeter || echo /usr/bin/sddm-greeter)"; do
+        [ -x "$g" ] || continue
+        if ldd "$g" 2>/dev/null | grep -q 'libQt6Core\.so'; then found=1; break; fi
+    done
+    [ "$found" = 1 ] || die "No Qt 6 SDDM greeter found. Lumen needs SDDM 0.21+ with a Qt 6 greeter (sddm-greeter-qt6 or Qt 6-linked sddm-greeter). Ubuntu 24.04's official repo has SDDM 0.20 (Qt 5 only); use Debian 13, Fedora 41+, openSUSE Tumbleweed or Arch, or install a newer SDDM from your distro's official repos."
 }
 
 # --------------------------------- uninstall ---------------------------------
@@ -195,6 +207,7 @@ do_install() {
     trap 'rollback' ERR
 
     install_deps "$os"
+    check_sddm_qt6
 
     step "Building and installing the Qt 6 runner"
     if [ "$DRY" = 0 ]; then

@@ -33,6 +33,7 @@ Thanks for helping share Lumen designs! Please keep these guardrails so the proj
 | `python3 tools/verify_designs.py` | Renders all 39 designs on a virtual display and reports any errors. |
 | `python3 tools/check_privacy.py` | Checks for private data, video metadata, and catalog/file consistency. |
 | `python3 tools/make_media.py` | Regenerates screenshots and short password-animation recordings on Xvfb. |
+| `./tools/sandbox_test.sh <distro>` | Installs and smoke-tests Lumen inside an isolated official-distro container. |
 
 ## Pull request checklist
 

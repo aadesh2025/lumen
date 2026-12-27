@@ -232,7 +232,6 @@ Item {
             font {
                 family: scene.theme.file ? face.font.family : "Rubik"
                 weight: scene.theme.weight
-                variableAxes: scene.theme.id === "city" ? ({ opsz: 72, wght: 700 }) : ({})
                 pixelSize: Math.max(1, (scene.theme.idle[2] + (scene.theme.awake[2] - scene.theme.idle[2]) * scene.wake) * scene.u)
             }
         }
@@ -253,7 +252,7 @@ Item {
             readonly property int h: scene.clockDate.getHours()
             text: (h < 5 ? "Still up, " : h < 12 ? "Good morning, " : h < 17 ? "Good afternoon, " : "Good evening, ") + scene.displayName
             color: scene.theme.ink
-            font { family: scene.theme.file ? face.font.family : "Rubik"; weight: scene.theme.weight; variableAxes: scene.theme.id === "city" ? ({ opsz: 72, wght: 700 }) : ({}); pixelSize: Math.max(1, 30 * scene.u) }
+            font { family: scene.theme.file ? face.font.family : "Rubik"; weight: scene.theme.weight; pixelSize: Math.max(1, 30 * scene.u) }
         }
         Text {
             x: scene.theme.align === "center" ? (parent.width - width) / 2 : 0

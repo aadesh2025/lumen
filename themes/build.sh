@@ -15,5 +15,7 @@ cat common.glsl; [[ "$n" == live* ]] && cat live.glsl; [[ "$n" == real* ]] && ca
 "$QSB" --glsl "300 es,330" -O -o "built/$n.qsb" "$T/$n.frag" && echo "ok $n" || r=1
 done
 # Star Sword uses its own standalone shader (star.standalone).
-"$QSB" --glsl "300 es,330" -O -o "built/star.qsb" "star.standalone" || r=1
+# Copy to a .frag name so qsb records the correct Fragment stage.
+cp "star.standalone" "$T/star.frag"
+"$QSB" --glsl "300 es,330" -O -o "built/star.qsb" "$T/star.frag" || r=1
 rm -r "$T"; exit $r

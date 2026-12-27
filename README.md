@@ -10,8 +10,9 @@ Your current desktop session is never interrupted. Changing a design affects the
 
 ## Requirements
 
-- A systemd-based Linux distribution (Arch, Debian 13+, Ubuntu 24.04+, Linux Mint/Kali, Fedora 40+, openSUSE Tumbleweed or similar).
-- **SDDM 0.21+ with the Qt 6 greeter** (`QtVersion=6` is declared in `sddm/lumen/metadata.desktop`). Older SDDM builds that only ship a Qt 5 greeter cannot run Lumen.
+- A systemd-based Linux distribution (Arch, Debian 13+, Linux Mint/Kali, Fedora 41+, openSUSE Tumbleweed or similar).
+- **SDDM 0.21+ with a Qt 6 greeter** (`QtVersion=6` is declared in `sddm/lumen/metadata.desktop`). The installer checks `sddm-greeter` for Qt 6 and stops with a clear message on Qt 5-only SDDM.
+  - **Ubuntu 24.04 / Linux Mint 22 note:** their official repos ship SDDM 0.20 (Qt 5 greeter), so Lumen **cannot be used as the login screen there** without a newer SDDM from your distro's official repos. The theme itself is Qt 6.4-compatible and all 39 designs render on Ubuntu 24.04's Qt 6 libraries (verified in a sandbox), and `lumen test` works once the packages are installed.
 - Official distro packages only. No AUR, no `curl | bash`, no downloaded scripts.
 
 The installer installs the needed Qt 6, SDDM, FFmpeg and build packages using your distro's own package manager (`pacman`, `apt`, `dnf` or `zypper`).
@@ -105,6 +106,8 @@ sudo mv /etc/sddm.conf.d/90-lumen.conf /etc/sddm.conf.d/90-lumen.conf.disabled
 - `tools/build.sh` compiles the Qt 6 runner (`bin/lumen-qt6`) used by both the picker app and `lumen test`.
 - `tools/verify_designs.py` renders all 39 designs headlessly and checks for QML errors or blank frames.
 - `tools/make_media.py` regenerates `screenshots/` (39 PNGs) and `recordings/` (short password animations) on Xvfb.
+- `tools/check_privacy.py` checks for private data, video metadata, and catalog/file consistency before sharing.
+- `tools/sandbox_test.sh` runs the full installer and CLI checks inside an isolated `systemd-nspawn` container built from an official distro OCI image (`sudo -n ./tools/sandbox_test.sh <arch|debian|ubuntu|kali|fedora|suse>`). It never changes your host login manager or disk setup.
 
 Run them like this:
 
@@ -112,7 +115,21 @@ Run them like this:
 ./tools/build.sh
 python3 tools/verify_designs.py
 python3 tools/make_media.py
+python3 tools/check_privacy.py
 ```
+
+### Sandbox verification results
+
+Tested with real package installs and headless Xvfb renders inside `systemd-nspawn` containers (official distro images, host `greetd` untouched):
+
+| Distro | SDDM greeter | Installer + CLI + preview | Notes |
+|---|---|---|---|
+| Arch Linux | 0.21 Qt 6 | Pass | Also live-installed on the host |
+| Debian 13 (trixie) | 0.21 Qt 6 | Pass | — |
+| Kali Rolling | 0.21 Qt 6 | Pass | — |
+| Fedora 42 | 0.21 Qt 6 | Pass | — |
+| openSUSE Tumbleweed | 0.21 Qt 6 | Pass | Uses `sddm-qt6` package |
+| Ubuntu 24.04 | 0.20 Qt 5 | Guard stops cleanly | All 39 designs render on its Qt 6.4 libraries; SDDM 0.20 cannot load a Qt 6 theme |
 
 ---
 
