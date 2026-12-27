@@ -42,16 +42,16 @@ Then open **Lumen** from your app menu, pick a design and press **Set as login s
 
 Lumen needs **SDDM 0.21 or newer with Qt 6**.
 
-| System | Installer test in a container | After the latest installer fixes |
-|---|---|---|
-| Arch Linux | Passed | Passed (install, switch, update, uninstall) |
-| Debian 13 | Passed | Not retested |
-| Kali Rolling | Passed | Not retested |
-| Fedora 42 | Passed | Not retested |
-| openSUSE Tumbleweed | Passed | Not retested |
-| Ubuntu 24.04, Linux Mint 22 | **Not supported** (SDDM is too old; the installer stops) | |
+| System | Install, choose a design, uninstall |
+|---|---|
+| Arch Linux | Passes |
+| Debian 13 | Passes |
+| Kali Rolling | Passes |
+| Fedora 42 | Passes |
+| openSUSE Tumbleweed | Passes |
+| Ubuntu 24.04, Linux Mint 22 | **Not supported** (SDDM is too old; the installer stops) |
 
-Container tests do not show a real login screen.
+GitHub runs these tests in containers on every change (see the Checks badge above). Containers cannot show a real login screen or test switching your login program.
 
 ## Performance
 
