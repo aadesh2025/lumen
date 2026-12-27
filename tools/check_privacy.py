@@ -31,7 +31,7 @@ def check_text():
             if "M.S SREE AADESH" in line:  # intentional creator credit
                 continue
             low = line.lower()
-            if "aadesh" in low:
+            if "aadesh" in low.replace("github.com/aadesh2025/lumen", ""):  # the public repo address is fine
                 issues.append(f"{p.relative_to(ROOT)}:{n}: personal name found")
             for m in EMAIL.finditer(line):
                 issues.append(f"{p.relative_to(ROOT)}:{n}: e-mail-like string: {m.group(0)}")

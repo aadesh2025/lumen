@@ -42,3 +42,23 @@ Thanks for helping share Lumen designs! Please keep these guardrails so the proj
 - [ ] New design has a catalog entry, credit, license, and screenshot.
 - [ ] No real screen captures, no personal data, no metadata in videos.
 - [ ] `install.sh --dry-run` still works on the supported package managers.
+
+## How the project is built
+
+- `themes/catalog.json` is the single source of truth for all 39 designs (id, description, colors, shader, credits).
+- `tools/gen_catalog.py` regenerates `sddm/lumen/Catalog.qml` from that catalog.
+- `themes/build.sh` compiles all 39 `.frag` shaders to prebuilt `.qsb` files in `themes/built/` using Qt's `qsb` tool (set `QSB=/path/to/qsb` if needed). Prebuilt `.qsb` files are shipped, so end users do **not** need `qsb`.
+- `tools/build.sh` compiles the Qt 6 runner (`bin/lumen-qt6`) used by both the picker app and `lumen test`.
+- `tools/verify_designs.py` renders all 39 designs headlessly and checks for QML errors or blank frames.
+- `tools/make_media.py` regenerates `screenshots/` (39 PNGs) and `recordings/` (short password animations) on Xvfb.
+- `tools/check_privacy.py` checks for private data, video metadata, and catalog/file consistency before sharing.
+- `tools/sandbox_test.sh` runs the full installer and CLI checks inside an isolated `systemd-nspawn` container built from an official distro OCI image (`sudo -n ./tools/sandbox_test.sh <arch|debian|ubuntu|kali|fedora|suse>`). It never changes your host login manager or disk setup.
+
+Run them like this:
+
+```bash
+./tools/build.sh
+python3 tools/verify_designs.py
+python3 tools/make_media.py
+python3 tools/check_privacy.py
+```
