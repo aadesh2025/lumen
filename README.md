@@ -15,6 +15,46 @@ A few of the 39 designs (all rendered headlessly on Xvfb — never from a real l
 | [![Star Sword](screenshots/star.png)](screenshots/star.png)<br>**Star Sword** · original | [![Koi Pond](screenshots/koi.png)](screenshots/koi.png)<br>**Koi Pond** · original | [![Orbit Sunrise](screenshots/spaceorbit.png)](screenshots/spaceorbit.png)<br>**Orbit Sunrise** · original |
 | [![Rain Window](screenshots/realglass.png)](screenshots/realglass.png)<br>**Rain Window** · video | [![Gojo](screenshots/gojo.png)](screenshots/gojo.png)<br>**Gojo** · hand-drawn | [![Yuji](screenshots/yuji.png)](screenshots/yuji.png)<br>**Yuji** · hand-drawn |
 
+### All 39 designs (click any thumbnail for full size)
+
+<details>
+<summary>Original shader designs (18) — click to expand</summary>
+
+| | | |
+|---|---|---|
+| [<img src="screenshots/star.png" width="240" alt="Star Sword">](screenshots/star.png)<br>**Star Sword** (`star`) | [<img src="screenshots/spaceorbit.png" width="240" alt="Orbit Sunrise">](screenshots/spaceorbit.png)<br>**Orbit Sunrise** (`spaceorbit`) | [<img src="screenshots/spacewarp.png" width="240" alt="Star Drive">](screenshots/spacewarp.png)<br>**Star Drive** (`spacewarp`) |
+| [<img src="screenshots/brightsky.png" width="240" alt="Above the Clouds">](screenshots/brightsky.png)<br>**Above the Clouds** (`brightsky`) | [<img src="screenshots/brightsea.png" width="240" alt="Clear Shore">](screenshots/brightsea.png)<br>**Clear Shore** (`brightsea`) | [<img src="screenshots/bladetide.png" width="240" alt="Tide Blade">](screenshots/bladetide.png)<br>**Tide Blade** (`bladetide`) |
+| [<img src="screenshots/bladeember.png" width="240" alt="Ember Blade">](screenshots/bladeember.png)<br>**Ember Blade** (`bladeember`) | [<img src="screenshots/bladestorm.png" width="240" alt="Storm Blade">](screenshots/bladestorm.png)<br>**Storm Blade** (`bladestorm`) | [<img src="screenshots/torii.png" width="240" alt="Moon Gate">](screenshots/torii.png)<br>**Moon Gate** (`torii`) |
+| [<img src="screenshots/sakura.png" width="240" alt="Night Blossom">](screenshots/sakura.png)<br>**Night Blossom** (`sakura`) | [<img src="screenshots/train.png" width="240" alt="Night Train">](screenshots/train.png)<br>**Night Train** (`train`) | [<img src="screenshots/starfall.png" width="240" alt="Starfall">](screenshots/starfall.png)<br>**Starfall** (`starfall`) |
+| [<img src="screenshots/neon.png" width="240" alt="Neon Rain">](screenshots/neon.png)<br>**Neon Rain** (`neon`) | [<img src="screenshots/koi.png" width="240" alt="Koi Pond">](screenshots/koi.png)<br>**Koi Pond** (`koi`) | [<img src="screenshots/ink.png" width="240" alt="Ink Circle">](screenshots/ink.png)<br>**Ink Circle** (`ink`) |
+| [<img src="screenshots/city.png" width="240" alt="City Lights">](screenshots/city.png)<br>**City Lights** (`city`) | [<img src="screenshots/horizon.png" width="240" alt="Event Horizon">](screenshots/horizon.png)<br>**Event Horizon** (`horizon`) | [<img src="screenshots/mercury.png" width="240" alt="Mercury">](screenshots/mercury.png)<br>**Mercury** (`mercury`) |
+
+</details>
+
+<details>
+<summary>Video-backed designs (10) — click to expand</summary>
+
+| | | |
+|---|---|---|
+| [<img src="screenshots/realglass.png" width="240" alt="Rain Window">](screenshots/realglass.png)<br>**Rain Window** (`realglass`) | [<img src="screenshots/realgaze.png" width="240" alt="In the Dark">](screenshots/realgaze.png)<br>**In the Dark** (`realgaze`) | [<img src="screenshots/realsamurai.png" width="240" alt="Night Samurai">](screenshots/realsamurai.png)<br>**Night Samurai** (`realsamurai`) |
+| [<img src="screenshots/realking.png" width="240" alt="Burning King">](screenshots/realking.png)<br>**Burning King** (`realking`) | [<img src="screenshots/realtorii.png" width="240" alt="Torii Mist">](screenshots/realtorii.png)<br>**Torii Mist** (`realtorii`) | [<img src="screenshots/realknight.png" width="240" alt="Last Knight">](screenshots/realknight.png)<br>**Last Knight** (`realknight`) |
+| [<img src="screenshots/livecosmic.png" width="240" alt="Cosmic Energy">](screenshots/livecosmic.png)<br>**Cosmic Energy** (`livecosmic`) | [<img src="screenshots/livereach.png" width="240" alt="Reaching Hand">](screenshots/livereach.png)<br>**Reaching Hand** (`livereach`) | [<img src="screenshots/liveeyes.png" width="240" alt="Two Eyes">](screenshots/liveeyes.png)<br>**Two Eyes** (`liveeyes`) |
+| [<img src="screenshots/liverivals.png" width="240" alt="Rivals">](screenshots/liverivals.png)<br>**Rivals** (`liverivals`) |  |  |
+
+</details>
+
+<details>
+<summary>Hand-drawn fan art (11) — click to expand</summary>
+
+| | | |
+|---|---|---|
+| [<img src="screenshots/gojofight.png" width="240" alt="Gojo Fight">](screenshots/gojofight.png)<br>**Gojo Fight** (`gojofight`) | [<img src="screenshots/sukunafight.png" width="240" alt="Sukuna Fight">](screenshots/sukunafight.png)<br>**Sukuna Fight** (`sukunafight`) | [<img src="screenshots/yujifight.png" width="240" alt="Yuji Fight">](screenshots/yujifight.png)<br>**Yuji Fight** (`yujifight`) |
+| [<img src="screenshots/gojo.png" width="240" alt="Gojo">](screenshots/gojo.png)<br>**Gojo** (`gojo`) | [<img src="screenshots/sukuna.png" width="240" alt="Sukuna">](screenshots/sukuna.png)<br>**Sukuna** (`sukuna`) | [<img src="screenshots/yuji.png" width="240" alt="Yuji">](screenshots/yuji.png)<br>**Yuji** (`yuji`) |
+| [<img src="screenshots/megumi.png" width="240" alt="Megumi">](screenshots/megumi.png)<br>**Megumi** (`megumi`) | [<img src="screenshots/nobara.png" width="240" alt="Nobara">](screenshots/nobara.png)<br>**Nobara** (`nobara`) | [<img src="screenshots/yuta.png" width="240" alt="Yuta">](screenshots/yuta.png)<br>**Yuta** (`yuta`) |
+| [<img src="screenshots/jogo.png" width="240" alt="Jogo">](screenshots/jogo.png)<br>**Jogo** (`jogo`) | [<img src="screenshots/choso.png" width="240" alt="Choso">](screenshots/choso.png)<br>**Choso** (`choso`) |  |
+
+</details>
+
 See [THEMES.md](THEMES.md) for all 39 designs and their full-size previews, and [recordings/](recordings/) for short password animations (`star-success.mp4`, `koi-wrong.mp4`, `realglass-success.mp4`, `yuji-success.mp4`).
 
 ---
@@ -87,7 +127,7 @@ Each `sudo` call is shown in the output. If passwordless sudo is off, the termin
 | `lumen set <id>` | Chooses a design (for example `lumen set star`). Takes effect next login. |
 | `lumen test <id>` | Opens a safe preview window: type any password + Enter to unlock, or `wrong` to see the error animation. |
 | `lumen undo` | Restores the previously chosen design. |
-| `lumen update` | Pulls updates if this is a git checkout; otherwise tells you how to reinstall. Never pushes to GitHub. |
+| `lumen update` | Downloads the newest version from GitHub and runs the installer (asks first). Keeps your chosen design. |
 | `lumen uninstall` | Calls the installer's uninstall step (asks for confirmation). |
 | `lumen doctor` | Read-only report: OS, paths, design count, shaders, Qt runner, and active login manager. |
 
@@ -108,7 +148,7 @@ User choices are saved in `theme.conf.user` (the SDDM override file), so the shi
 
    ```bash
    sudo systemctl disable sddm.service
-   sudo systemctl enable greetd.service
+   sudo systemctl enable --force greetd.service
    ```
 
 3. Reboot, or restore a Timeshift snapshot.
