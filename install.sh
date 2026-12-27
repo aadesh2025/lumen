@@ -8,6 +8,8 @@ ROOT="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 THEME_DST="/usr/share/sddm/themes/lumen"
 APP_DST="/usr/local/share/lumen"
 BIN_DST="/usr/local/bin"
+STATE_DIR="/var/lib/lumen"
+CHOICE="$STATE_DIR/current.conf"
 DM_FILE="/var/lib/lumen/dm-switch"
 SDDM_CONF="/etc/sddm.conf.d/90-lumen.conf"
 
@@ -66,10 +68,10 @@ detect_os() {
 
 deps_for() {
     case "$1" in
-        arch)   echo "sddm qt6-base qt6-declarative qt6-multimedia qt6-shadertools ffmpeg python3 cmake make gcc xorg-server-xvfb" ;;
-        debian) echo "sddm qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qml6-module-qtqml-workerscript qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtmultimedia ffmpeg python3 cmake make g++ xvfb" ;;
-        fedora) echo "sddm qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtshadertools ffmpeg python3 cmake make gcc-c++ xorg-x11-server-Xvfb" ;;
-        suse)   echo "sddm-qt6 qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-shadertools-devel ffmpeg python3 cmake make gcc xorg-x11-server-Xvfb" ;;
+        arch)   echo "git sddm qt6-base qt6-declarative qt6-multimedia qt6-shadertools ffmpeg python3 cmake make gcc xorg-server-xvfb" ;;
+        debian) echo "git sddm qt6-base-dev qt6-declarative-dev qt6-multimedia-dev qml6-module-qtqml-workerscript qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtmultimedia ffmpeg python3 cmake make g++ xvfb" ;;
+        fedora) echo "git sddm qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtshadertools ffmpeg python3 cmake make gcc-c++ xorg-x11-server-Xvfb" ;;
+        suse)   echo "git sddm-qt6 qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-shadertools-devel ffmpeg python3 cmake make gcc xorg-x11-server-Xvfb" ;;
     esac
 }
 
@@ -86,13 +88,35 @@ install_deps() {
 }
 
 active_dm() {
-    local dm
+    local dm link
+    # The login manager that starts at boot is whatever display-manager.service points to.
+    link="$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)"
+    if [ -n "$link" ] && [ -e "$link" ]; then basename "$link" .service; return 0; fi
     for dm in sddm greetd gdm gdm3 lightdm lxdm xdm slim; do
         if [ "$(systemctl is-active "$dm.service" 2>/dev/null || true)" = active ]; then
             echo "$dm"; return 0
         fi
     done
     echo ""
+}
+
+# Change which login manager starts at the next boot. Nothing is stopped or restarted.
+# The old one is disabled first: it owns display-manager.service, so enabling the new one
+# would otherwise fail. If enabling fails, the old one is put back.
+switch_dm() {
+    local from="$1" to="$2"
+    if [ -n "$from" ]; then asroot systemctl disable "$from.service" || return 1; fi
+    if [ -n "$to" ] && ! asroot systemctl enable --force "$to.service"; then
+        [ -n "$from" ] && asroot systemctl enable --force "$from.service"
+        return 1
+    fi
+    # Debian and Ubuntu also read this file to decide which login manager may start.
+    local ddm=/etc/X11/default-display-manager path
+    if [ -f "$ddm" ] && [ -n "$to" ]; then
+        path="$(command -v "$to" || echo "/usr/sbin/$to")"
+        if [ "$DRY" = 1 ]; then say "[dry-run] write $path to $ddm"
+        else printf '%s\n' "$path" | $SUDO tee "$ddm" >/dev/null; fi
+    fi
 }
 
 # SDDM 0.20 ships a Qt 5 greeter; SDDM 0.21+ either links its greeter to Qt 6
@@ -118,12 +142,12 @@ do_uninstall() {
     if [ -f "$DM_FILE" ] && [ "$DRY" = 0 ]; then
         old="$(tr -d '[:space:]' < "$DM_FILE")"
         if [ -n "$old" ] && [ "$old" != "sddm" ] && confirm "Restore $old as the default login manager at next boot?"; then
-            asroot systemctl enable "$old.service"
-            asroot systemctl disable sddm.service
+            switch_dm sddm "$old" || die "Could not restore $old. Nothing was removed."
+            asroot rm -f "$DM_FILE"
             say "Restored $old.service (no service was stopped or restarted)."
         fi
     fi
-    run $SUDO rm -f "$SDDM_CONF"
+    run $SUDO rm -f "$SDDM_CONF" "$CHOICE"
     run $SUDO rm -rf "$THEME_DST" "$APP_DST" "$BIN_DST/lumen" "$BIN_DST/lumen-qt6" \
                     /usr/local/share/applications/lumen.desktop \
                     /usr/local/share/icons/hicolor/scalable/apps/lumen.svg
@@ -137,7 +161,8 @@ do_uninstall() {
 
 # ---------------------------------- install -----------------------------------
 do_install() {
-    local os old newbackup created=() conf_user="" manifest="" XVFB_PID=""
+    os="" old="" newbackup="" conf_user="" manifest="" XVFB_PID="" switched=0
+    created=()
     os="${LUMEN_OS_OVERRIDE:-$(detect_os)}"
     old="$(active_dm)"
     newbackup="/var/lib/lumen/backups/$(date +%Y%m%d%H%M%S)"
@@ -183,28 +208,29 @@ do_install() {
     fi
 
     # Rollback removes only paths this installer created and restores any backups.
+    # It runs on ANY early exit (a failed command or a failed check).
     rollback() {
+        local status=$?
+        trap - EXIT
+        [ "$status" = 0 ] && return 0
         warn "Installation failed — rolling back changes."
-        [ "$DRY" = 1 ] && return 0
-        [ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null || true
-        if [ -f "$DM_FILE" ]; then
-            local prev; prev="$(tr -d '[:space:]' < "$DM_FILE")"
-            [ -n "$prev" ] && $SUDO systemctl enable "$prev.service" || true
-            $SUDO systemctl disable sddm.service || true
-            $SUDO rm -f "$DM_FILE"
-        fi
-        for p in "${created[@]}"; do $SUDO rm -rf "$p" || true; done
+        [ "$DRY" = 1 ] && exit "$status"
+        set +e
+        [ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null
+        [ "$switched" = 1 ] && switch_dm sddm "$old"
+        for p in "${created[@]}"; do $SUDO rm -rf "$p"; done
         if [ -f "$manifest" ]; then
             while IFS=$'\t' read -r name orig; do
                 [ -n "$orig" ] || continue
-                $SUDO rm -rf "$orig" || true
-                $SUDO cp -a "$newbackup/$name" "$orig" || true
+                $SUDO rm -rf "$orig"
+                $SUDO cp -a "$newbackup/$name" "$orig"
             done < "$manifest"
         fi
         warn "Your active login session was never stopped or restarted."
         warn "Backups are in $newbackup ; run lumen doctor to inspect."
+        exit "$status"
     }
-    trap 'rollback' ERR
+    trap rollback EXIT
 
     install_deps "$os"
     check_sddm_qt6
@@ -233,9 +259,18 @@ do_install() {
         asroot cp -a "$ROOT/themes/." "$THEME_DST/themes/"
         asroot chown -R root:root "$THEME_DST"
         asroot chmod -R a+rX "$THEME_DST"
+        # The chosen design lives in one small file owned by the person installing, so the
+        # "Set as login screen" button works without a password. It only holds a design name.
+        local owner="${SUDO_USER:-$(id -un)}"
+        asroot mkdir -p "$STATE_DIR"
         if [ -n "$conf_user" ]; then
-            printf '%s\n' "$conf_user" | asroot tee "$THEME_DST/theme.conf.user" >/dev/null
+            printf '%s\n' "$conf_user" | asroot tee "$CHOICE" >/dev/null
+        elif [ ! -f "$CHOICE" ]; then
+            printf '[General]\ncurrent=star\n' | asroot tee "$CHOICE" >/dev/null
         fi
+        asroot chown "$owner" "$CHOICE"
+        asroot chmod 0644 "$CHOICE"
+        asroot ln -sfn "$CHOICE" "$THEME_DST/theme.conf.user"
     else
         say "[dry-run] copy sddm/lumen + themes (no symlinks) -> $THEME_DST"
     fi
@@ -302,26 +337,23 @@ do_install() {
     say "Active login manager: ${old:-none}"
     if [ "$old" = "sddm" ]; then
         say "SDDM is already active; no switch needed."
-    elif [ "$SWITCH" = 1 ]; then
-        say "--switch given: switching login manager at next boot."
-    elif [ "$YES" = 0 ] && confirm "Switch from '${old:-none}' to SDDM at the next boot? (current session stays running)"; then
+    elif { [ "$SWITCH" = 1 ] || [ "$YES" = 0 ]; } &&
+         confirm "Switch from '${old:-none}' to SDDM at the next boot? (current session stays running)"; then
         say "Enabling sddm.service and disabling ${old:-old}.service (no service is stopped or restarted)."
-        if [ "$DRY" = 0 ]; then
-            $SUDO systemctl enable sddm.service
-            [ -n "$old" ] && $SUDO systemctl disable "$old.service"
-            printf '%s\n' "$old" | asroot tee "$DM_FILE" >/dev/null
-        else
-            say "[dry-run] systemctl enable sddm.service ; systemctl disable ${old}.service"
-        fi
+        switch_dm "$old" sddm || die "Could not switch the login manager; '${old:-none}' was kept."
+        switched=1
+        if [ "$DRY" = 0 ]; then printf '%s\n' "$old" | asroot tee "$DM_FILE" >/dev/null; fi
     else
         say "Kept '${old:-none}' untouched. SDDM is installed and ready whenever you choose to switch."
     fi
 
-    trap - ERR
+    trap - EXIT
     step "Done"
     say "Run: lumen list | lumen set <id> | lumen test <id> | lumen doctor"
     say "Your current session was not interrupted; changes apply at the next login."
-    say "If login ever fails: press Ctrl+Alt+F3, log in, and run: sudo systemctl disable sddm.service && sudo systemctl enable ${old:-your-old-dm}.service"
+    # After an update the current login manager is already SDDM, so name the one used before it.
+    if [ "$old" = sddm ] && [ -f "$DM_FILE" ]; then old="$(tr -d '[:space:]' < "$DM_FILE")"; fi
+    [ "$old" = sddm ] || say "If login ever fails: press Ctrl+Alt+F3, log in, and run: sudo systemctl disable sddm.service && sudo systemctl enable --force ${old:-your-old-dm}.service"
     say "Please take a Timeshift snapshot now."
 }
 
