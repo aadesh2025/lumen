@@ -52,14 +52,15 @@ conf_file() {
     fi
 }
 current_id() {
-    local f
+    local f id found=""
     for f in "$THEME_DIR/theme.conf.user" "$THEME_DIR/theme.conf"; do
-        if [ -f "$f" ]; then
-            grep -E '^[[:space:]]*current[[:space:]]*=' "$f" | tail -1 | cut -d= -f2- | tr -d '[:space:]'
-            return 0
-        fi
+        [ -f "$f" ] || continue
+        found=1
+        id="$(sed -n 's/^[[:space:]]*current[[:space:]]*=//p' "$f" | tail -1 | tr -d '[:space:]')"
+        if [ -n "$id" ]; then echo "$id"; return 0; fi
     done
-    echo ""
+    # An installation without a saved choice shows Star Sword.
+    if [ -n "$found" ]; then echo star; else return 1; fi
 }
 known() {
     local id="${1:-}"
@@ -118,7 +119,7 @@ case "${1:-gui}" in
         exec "$QT_BIN" --mode gui --qml "$APP_DIR/main.qml" --root "$THEME_DIR" --cli "$SELF"
         ;;
     get)
-        current_id
+        current_id || die "Lumen theme config not found in $THEME_DIR (run install.sh first)"
         ;;
     list)
         [ -f "$CATALOG" ] || die "Catalog not found: $CATALOG"
@@ -134,12 +135,14 @@ print(f"\n{len(cat)} designs total")
 PY
         ;;
     set)
+        [ -n "${2:-}" ] || die "Which design? Run: lumen list, then: lumen set <id>"
         known "${2:-}"
         write_current "$2"
         echo "Lumen design: $(design_name "$2") ($2)"
         echo "Takes effect at the next login. Your current session is untouched."
         ;;
     test)
+        [ -n "${2:-}" ] || die "Which design? Run: lumen list, then: lumen test <id>"
         known "${2:-}"
         [ -x "$QT_BIN" ] || die "lumen-qt6 not found at $QT_BIN (run install.sh or build tools/qt)"
         echo "Safe preview: type any password + Enter to unlock, or 'wrong' to see the error. Close the window to exit."
@@ -197,6 +200,9 @@ PY
             printf '  %-10s %s\n' "$dm" "${st:-not found}"
         done
         echo "Backups: $(find "$BACKUPS" -maxdepth 1 -type f 2>/dev/null | wc -l)  Last: $(cat "$LAST" 2>/dev/null || echo none)"
+        ;;
+    help|--help|-h)
+        usage
         ;;
     *)
         usage; exit 2

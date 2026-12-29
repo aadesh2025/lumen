@@ -38,6 +38,7 @@ Thanks for helping share Lumen designs! Please keep these guardrails so the proj
 | `./tools/build.sh` | Compiles the Qt 6 preview/runner program from `tools/qt/`. |
 | `python3 tools/gen_catalog.py` | Rebuilds `sddm/lumen/Catalog.qml` from `themes/catalog.json`. |
 | `python3 tools/verify_designs.py` | Renders all 39 designs on a virtual display and reports any errors. |
+| `./tests/run.sh` | Runs the command-line, login and design tests with a stand-in SDDM. Needs `Xvfb` and Qt 6's `qmltestrunner`. |
 | `python3 tools/check_privacy.py` | Checks for private data, video metadata, and catalog/file consistency. |
 | `python3 tools/make_media.py` | Regenerates screenshots and short password-animation recordings on Xvfb. |
 | `./tools/sandbox_test.sh <distro>` | Installs and smoke-tests Lumen inside an isolated official-distro container. |

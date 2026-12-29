@@ -23,15 +23,20 @@ Item {
     property bool awake: false
     property bool capsLock: keyboard ? keyboard.capsLock : false
 
+    // itemAt() does not tell bindings when the list fills up, so count the changes ourselves.
+    property int listed: 0
     function userAt(i) {
+        listed;
         const d = users.itemAt(i);
         return d ? d.account : "";
     }
     function realAt(i) {
+        listed;
         const d = users.itemAt(i);
         return d ? d.real : "";
     }
     function sessionAt(i) {
+        listed;
         const d = sessions.itemAt(i);
         return d ? d.name : "";
     }
@@ -54,6 +59,8 @@ Item {
     Repeater {
         id: users
         model: userModel
+        onItemAdded: root.listed++
+        onItemRemoved: root.listed++
         delegate: Item {
             property string account: model.name
             property string real: model.realName
@@ -63,6 +70,8 @@ Item {
     Repeater {
         id: sessions
         model: sessionModel
+        onItemAdded: root.listed++
+        onItemRemoved: root.listed++
         delegate: Item {
             property string name: model.name
             visible: false
