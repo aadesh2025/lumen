@@ -9,7 +9,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: !!wrap.theme && !!wrap.theme.shader
+        active: !!wrap.theme
         source: active ? wrap.rootDir + "Scene.qml" : ""
         onLoaded: {
             item.theme = Qt.binding(() => wrap.theme);
