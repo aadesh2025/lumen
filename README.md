@@ -11,7 +11,7 @@ Every letter you type changes the scene, a wrong password gets its own reaction,
 | ![Star Sword unlocking](recordings/star-success.gif)<br>**Star Sword**: right password | ![Koi Pond rejecting a password](recordings/koi-wrong.gif)<br>**Koi Pond**: wrong password |
 | ![Rain Window unlocking](recordings/realglass-success.gif)<br>**Rain Window**: video design | ![Yuji unlocking](recordings/yuji-success.gif)<br>**Yuji**: drawn fan art (contains flashes) |
 
-> **Project status: early.** The designs, app and installer work in tests, but nobody has logged in through the Lumen screen on a real computer yet. Take a system snapshot before switching to it.
+> **Project status: early.** Lumen has been installed and tested on a second physical laptop running a different Linux distribution, and the login flow passed that test. Broader hardware and distribution testing is still welcome. Take a system snapshot before switching to it.
 
 ## Install
 
